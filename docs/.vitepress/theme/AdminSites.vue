@@ -21,13 +21,15 @@ let stopChanges, epoch = 0, disposed = false
 function dashboardProject(p) {
   const workspaceProject = /^nexpharm-[0-9a-f]{12}$/.test(p.slug)
   const production = workspaceProject && /^2026년\s*11월\s*생산\s*계획$/.test(p.title.trim())
-  const development = workspaceProject && p.title.includes('제품개발그룹')
+  const nexpharmPoc = p.slug === 'nexpharm-583d09bdd195'
+  const development = nexpharmPoc || (workspaceProject && p.title.includes('제품개발그룹'))
   const rail = p.slug === 'korail'
   const ulsan = p.slug === 'sk-ulsan-ai-datacenter-epc'
   const temporary = ulsan && p.status === 'draft'
   const customer = production ? '에이스웨이브텍 (Ace Wave Tech Corp.)'
     : development ? '넥스팜코리아' : p.customer?.trim() || '기업·기관 미입력'
-  const title = production ? '에이스웨이브텍(Ace Wave Tech Corp.) 생산 관리 시스템' : p.title
+  const title = production ? '에이스웨이브텍(Ace Wave Tech Corp.) 생산 관리 시스템'
+    : nexpharmPoc ? '넥스팜코리아  PoC' : p.title
   const type = production ? '생산 관리' : development ? '제품개발'
     : rail ? '국가 R&D' : ulsan ? 'EPC' : '일반'
   const summary = production
@@ -35,14 +37,15 @@ function dashboardProject(p) {
     : development ? '사업 일정표에서 개발 과제별 일정을 확인하고 마일스톤 대시보드에서 주요 산출물의 예정일과 완료 여부를 검토합니다.' : ''
   const manage = projectManageUrl(p.slug)
   const published = p.status === 'published'
+  const site = nexpharmPoc ? '/pms/nexpharm/' : projectPublicPath(p.slug)
   return {
     ...p, title, customer, type, temporary, manage,
     description: p.description || summary,
     displayStatus: temporary ? 'published' : p.status,
-    destination: published ? projectPublicPath(p.slug) : manage,
+    destination: published ? site : manage,
     action: published ? '사이트' : '관리',
     order: production ? 0 : development ? 1 : rail ? 2 : ulsan ? 3 : 4,
-    keywords: [title, customer, type, p.title, p.customer, p.slug, p.description, summary].join(' ').toLowerCase()
+    keywords: [title, customer, type, p.title, p.customer, p.slug, p.description, summary].join(' ').replace(/\s+/g, ' ').toLowerCase()
   }
 }
 
@@ -73,7 +76,7 @@ const metrics = computed(() => [
   ['제품개발', projects.value.filter(p => p.type === '제품개발').length + '건', '일정·마일스톤']
 ])
 const shown = computed(() => {
-  const query = search.value.trim().toLowerCase()
+  const query = search.value.trim().replace(/\s+/g, ' ').toLowerCase()
   const results = projects.value.filter(p =>
     (!status.value || p.displayStatus === status.value) && p.keywords.includes(query))
   if (sorting.value) {
@@ -320,6 +323,7 @@ onUnmounted(() => {
 .registry tr + tr td { border-top: 1px solid var(--line); }
 .registry tbody tr:hover { background: #f7faff; }
 .registry .project-name { color: var(--ink); font-size: clamp(15px, 1.2cqw, 18px); font-weight: 700; }
+.registry .project-name, dialog h3 a { white-space: pre-wrap; }
 .registry .project-name:hover { color: var(--blue); }
 dialog {
   margin: auto; padding: 0 24px 20px; width: min(660px,93vw); max-height: 82dvh;
