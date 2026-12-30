@@ -18,13 +18,12 @@ const dialog = ref(null)
 const sorting = ref(null)
 let stopChanges, epoch = 0, disposed = false
 
-// External projects are linked here only. Access stays with the hosting service.
+// The AP위성 portal loads its private document separately from the workbook catalog.
 const adex = {
-  slug: 'apsi-adex-2027', title: 'AP위성 ADEX 2027', customer: 'AP위성',
+  slug: 'apsi', title: 'AP위성 ADEX 2027', customer: 'AP위성',
   type: '해외 영업', status: 'published', displayStatus: 'published', action: '사이트', order: 4,
-  accessLabel: 'ChatGPT 사이트 · 소유자 전용',
-  destination: 'https://apsi-2027-evm.nam-woongchan.chatgpt.site/',
-  manage: 'https://chatgpt.com/sites/appgprj_6b20d765a2748191bae458efea78a8ef/edit',
+  accessLabel: '피엠오피스 관리자 전용',
+  destination: projectPublicPath('apsi'),
   description: 'ADEX 2027을 위한 해외 파트너 발굴부터 전시 상담과 후속 영업까지 관리합니다. 간트 차트에서 작업별 계획과 실적을 비교하고, 계획 기성(PV)과 실적 기성(EV), 일정 성과지수(SPI)로 진척을 확인합니다.'
 }
 
@@ -245,7 +244,7 @@ onUnmounted(() => {
         <p v-else-if="p.status === 'archived'">보관 중입니다. 관리에서 운영 상태를 변경할 수 있습니다.</p>
         <p>{{ p.destination }}</p>
         <div class="detail-links">
-          <a :href="p.manage">프로젝트 관리</a>
+          <a v-if="p.manage" :href="p.manage">프로젝트 관리</a>
           <a v-if="p.status === 'published'" :href="p.destination" target="_blank" rel="noopener">사이트 열기 ↗</a>
         </div>
       </article>
