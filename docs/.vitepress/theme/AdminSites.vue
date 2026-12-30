@@ -10,12 +10,23 @@ import ProjectDescription from './ProjectDescription.vue'
 const rows = ref([])
 const error = ref('')
 const loading = ref(true)
+const loaded = ref(false)
 const search = ref('')
 const status = ref('')
 const selectedCustomer = ref('')
 const dialog = ref(null)
 const sorting = ref(null)
 let stopChanges, epoch = 0, disposed = false
+
+// External projects are linked here only. Access stays with the hosting service.
+const adex = {
+  slug: 'apsi-adex-2027', title: 'AP위성 ADEX 2027', customer: 'AP위성',
+  type: '해외 영업', status: 'published', displayStatus: 'published', action: '사이트', order: 4,
+  accessLabel: 'ChatGPT 사이트 · 소유자 전용',
+  destination: 'https://apsi-2027-evm.nam-woongchan.chatgpt.site/',
+  manage: 'https://chatgpt.com/sites/appgprj_6b20d765a2748191bae458efea78a8ef/edit',
+  description: 'ADEX 2027을 위한 해외 파트너 발굴부터 전시 상담과 후속 영업까지 관리합니다. 간트 차트에서 작업별 계획과 실적을 비교하고, 계획 기성(PV)과 실적 기성(EV), 일정 성과지수(SPI)로 진척을 확인합니다.'
+}
 
 // Presentation only. Keep the catalog status, permissions and original routes intact.
 function dashboardProject(p) {
@@ -49,7 +60,14 @@ function dashboardProject(p) {
   }
 }
 
-const projects = computed(() => rows.value.map(dashboardProject).sort((a, b) => a.order - b.order))
+const projects = computed(() => {
+  const items = rows.value.map(dashboardProject)
+  if (loaded.value && !items.some(p => p.slug === adex.slug)) {
+    const keywords = [adex.title, adex.customer, adex.type, adex.slug, adex.description, 'APSI EVM'].join(' ').toLowerCase()
+    items.push({ ...adex, keywords })
+  }
+  return items.sort((a, b) => a.order - b.order)
+})
 const states = ['published', 'draft', 'archived']
 function stateSummary(items, includeZero = false) {
   return states.map(key => {
@@ -106,6 +124,7 @@ async function load() {
     const data = await call('pms_catalog')
     if (disposed || id !== epoch) return
     rows.value = data
+    loaded.value = true
     error.value = ''
   } catch {
     if (id === epoch && !disposed) error.value = '사이트 목록 확인에 실패했습니다.'
@@ -219,7 +238,7 @@ onUnmounted(() => {
       </header>
       <article v-for="p in active?.items" :key="p.slug">
         <h3><a :href="p.destination" target="_blank" rel="noopener">{{ p.title }} ↗</a></h3>
-        <p>{{ p.type }} · {{ projectStatusLabel(p.displayStatus) }} · {{ labels[p.access_mode] }}</p>
+        <p>{{ p.type }} · {{ projectStatusLabel(p.displayStatus) }} · {{ p.accessLabel || labels[p.access_mode] }}</p>
         <ProjectDescription :text="p.description"/>
         <p v-if="p.temporary">임시 연결 중입니다. 프로젝트 관리에서 원본 상태와 배포 설정을 확인하세요.</p>
         <p v-else-if="p.status === 'draft'">관리에서 원본·그룹 접근 권한과 배포 주소를 준비한 뒤 게시할 수 있습니다.</p>
@@ -281,6 +300,9 @@ onUnmounted(() => {
 .dashboard-body { padding: 22px var(--pad) var(--pad); display: grid; gap: clamp(18px, 1.65cqw, 28px); grid-template-columns: minmax(0,1fr); }
 .site-grid { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: clamp(10px, 1.1cqw, 18px); }
 .panel { background: white; border: 1px solid var(--line); border-radius: 15px; padding: clamp(15px, 1.35cqw, 22px); }
+@container (min-width: 1100px) {
+  .site-grid:has(> .customer:nth-child(5):last-child) { grid-template-columns: repeat(5,minmax(0,1fr)); }
+}
 .metric h2, .customer p { font-size: clamp(15px,1.2cqw,18px); font-weight: 400; color: var(--muted); }
 .metric strong { display: block; font-size: clamp(28px, 2.55cqw, 37px); line-height: 1.35; margin: 3px 0 6px; letter-spacing: -.035em; }
 .metric p { color: var(--blue); font-size: clamp(13px, 1.05cqw, 15px); }
