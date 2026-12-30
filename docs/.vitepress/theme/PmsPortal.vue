@@ -1,9 +1,11 @@
 <script setup>
+import ApsiPortal from './ApsiPortal.vue'
 import ProjectDescription from './ProjectDescription.vue'
 import {projectPublicPath} from './project-address.js'
 import {ref,onMounted,onUnmounted} from 'vue'
 import {client,call,labels,login,safeReturn} from './pms-client.js'
 const props=defineProps({mode:{default:'catalog'},project:{default:''}})
+const isApsi = props.mode === 'project' && props.project === 'apsi'
 const rows=ref([]),access=ref(null),account=ref(null),session=ref(null),error=ref(''),busy=ref(false),accept=ref(false),loading=ref(true)
 let subscription,timer,authRefresh,epoch=0,disposed=false,redirecting=false
 function redirect(target){if(disposed||redirecting||location.pathname===target)return;redirecting=true;location.replace(target)}
@@ -26,6 +28,7 @@ async function signin(){busy.value=true;try{await login(location.pathname+locati
 async function signout(){++epoch;access.value=null;rows.value=[];account.value=null;session.value=null;await client().auth.signOut();await load()}
 async function join(){if(!accept.value)return;busy.value=true;try{await call('accept_signup',{p_version:account.value.signup_version});await load()}catch(e){error.value=e.message}finally{busy.value=false}}
 onMounted(async()=>{
+ if(isApsi)return
  try{
  if(props.mode==='callback'){
  const code=new URLSearchParams(location.search).get('code')
@@ -51,7 +54,8 @@ onMounted(async()=>{
 onUnmounted(()=>{disposed=true;++epoch;subscription?.unsubscribe();clearInterval(timer);clearTimeout(authRefresh)})
 </script>
 <template>
-<main class="pms-portal">
+<ApsiPortal v-if="isApsi" />
+<main v-else class="pms-portal">
 <header class="pms-heading"><div><span class="pms-eyebrow">PMOFFICE · PROJECTS</span><h1>{{access?.project?.title||'Project Online'}}</h1><p>일정과 진행 현황을 확인하고 업무 보고서를 내려받으세요.</p></div><div class="pms-actions"><a v-if="mode==='project'" href="/pms/">프로젝트 목록</a><a v-if="account?.admin" href="/admin/#projects">시스템 관리</a><button v-if="session" @click="signout">로그아웃</button><button v-else :disabled="busy" @click="signin">로그인</button></div></header>
 <p v-if="loading" role="status">Project Online 이용 권한을 확인하고 있습니다.</p><p v-if="error" role="alert">{{error}} <button @click="load">다시 확인</button></p>
 <section v-if="mode==='callback'"><h2>로그인을 확인하고 있습니다.</h2><a href="/pms/">목록으로 돌아가기</a></section>
