@@ -140,30 +140,6 @@ onUnmounted(() => {
       <p v-if="loading" role="status">사이트 목록을 불러오고 있습니다.</p>
       <p v-if="error" role="alert">{{ error }} <button @click="load">다시 확인</button></p>
       <template v-if="projects.length || (!loading && !error)">
-        <section class="site-grid" aria-label="전체 등록 현황">
-          <article v-for="[label, value, hint] in metrics" :key="label" class="panel metric">
-            <h2>{{ label }}</h2>
-            <strong>{{ value }}</strong>
-            <p>{{ hint }}</p>
-          </article>
-        </section>
-
-        <section aria-labelledby="customer-heading">
-          <h2 id="customer-heading">고객별 프로젝트 요약</h2>
-          <div v-if="visibleCustomers.length" class="site-grid">
-            <article v-for="c in visibleCustomers" :key="c.name" class="panel customer">
-              <span class="number" aria-hidden="true">{{ c.number }}</span>
-              <h3 :title="c.name">{{ c.name }}</h3>
-              <p>등록 프로젝트&nbsp; {{ c.items.length }}건</p>
-              <div class="card-bottom">
-                <span class="badge" :data-state="c.items.length === 1 ? c.items[0].displayStatus : ''">{{ c.summary }}</span>
-                <button type="button" :aria-label="c.name + ' 상세 보기'" aria-haspopup="dialog" @click="showCustomer(c.name)">상세 보기 <span aria-hidden="true">↗</span></button>
-              </div>
-            </article>
-          </div>
-          <p v-else class="empty">{{ projects.length ? '조건에 맞는 고객이 없습니다.' : '등록된 고객이 없습니다.' }}</p>
-        </section>
-
         <section class="panel registry" aria-labelledby="registry-heading">
           <div class="registry-top">
             <h2 id="registry-heading">등록 프로젝트</h2>
@@ -205,6 +181,30 @@ onUnmounted(() => {
             </tbody>
           </table>
           <p v-else class="empty">{{ projects.length ? '조건에 맞는 프로젝트가 없습니다.' : '등록된 프로젝트가 없습니다.' }}</p>
+        </section>
+
+        <section class="site-grid" aria-label="전체 등록 현황">
+          <article v-for="[label, value, hint] in metrics" :key="label" class="panel metric">
+            <h2>{{ label }}</h2>
+            <strong>{{ value }}</strong>
+            <p>{{ hint }}</p>
+          </article>
+        </section>
+
+        <section aria-labelledby="customer-heading">
+          <h2 id="customer-heading">고객별 프로젝트 요약</h2>
+          <div v-if="visibleCustomers.length" class="site-grid">
+            <article v-for="c in visibleCustomers" :key="c.name" class="panel customer">
+              <span class="number" aria-hidden="true">{{ c.number }}</span>
+              <h3 :title="c.name">{{ c.name }}</h3>
+              <p>등록 프로젝트&nbsp; {{ c.items.length }}건</p>
+              <div class="card-bottom">
+                <span class="badge" :data-state="c.items.length === 1 ? c.items[0].displayStatus : ''">{{ c.summary }}</span>
+                <button type="button" :aria-label="c.name + ' 상세 보기'" aria-haspopup="dialog" @click="showCustomer(c.name)">상세 보기 <span aria-hidden="true">↗</span></button>
+              </div>
+            </article>
+          </div>
+          <p v-else class="empty">{{ projects.length ? '조건에 맞는 고객이 없습니다.' : '등록된 고객이 없습니다.' }}</p>
         </section>
       </template>
     </div>
