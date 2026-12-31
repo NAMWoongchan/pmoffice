@@ -88,7 +88,7 @@ async function copyPrompt(){try{await navigator.clipboard.writeText(detail.value
 <button v-if="admin" @click="preview=false">편집으로 돌아가기</button><a v-else :href="base" target="_self" @click="navigate($event)">← 서비스 목록</a>
 <h2 v-if="admin">{{detail.name}}</h2>
 <p>{{detail.summary}}</p>
-<div class="hero"><video v-if="safe(detail.video)" :src="detail.video" :poster="safe(detail.image)" controls playsinline preload="metadata" aria-label="예제 영상"></video><img v-else-if="safe(detail.image)" :src="detail.image" :alt="detail.name">
+<div class="service-feature"><video v-if="safe(detail.video)" :src="detail.video" :poster="safe(detail.image)" controls playsinline preload="metadata" aria-label="예제 영상"></video><img v-else-if="safe(detail.image)" :src="detail.image" :alt="detail.name">
 <div><small>{{detail.category}} · {{detail.version}}</small><p>{{detail.body}}</p><p>{{detail.platform}}</p><p>{{detail.size}} {{detail.media}}</p>
 <a href="#github-start" target="_self" @click.prevent="$refs.start.scrollIntoView()">처음 시작하기</a> <a class="primary" v-if="safe(detail.download)" :href="detail.download">한국어판 다운로드</a></div></div>
 <h2 ref="start" id="github-start">무엇이 필요한가요?</h2><p>{{detail.requirements||detail.platform}}</p>
@@ -104,9 +104,9 @@ async function copyPrompt(){try{await navigator.clipboard.writeText(detail.value
 <button @click="query='';category='';order='rank'">초기화</button><button v-if="admin" class="primary" :disabled="busy" @click="edit(null)">새 서비스 등록</button></div>
 <p v-if="!busy&&!list.length">표시할 항목이 없습니다. 초기화를 누르거나 <button @click="work(reload)">다시 불러오기</button></p>
 <section v-for="r in list" :key="r.slug">
-<div v-if="admin"><small>{{states[r.row.state]}} · {{r.category}} · 순서 {{r.rank}}</small><h2>{{r.name}}</h2><p>{{r.repo}} · {{r.version}} · {{r.row.changed.slice(0,10)}}</p>
+<div v-if="admin"><small>{{states[r.row.state]}} · {{r.category}} · 순서 {{r.rank}}</small><h2>{{r.name}}</h2><p>{{r.repo}} · {{r.version}} · {{new Date(r.row.changed).toLocaleDateString('sv-SE',{timeZone:'Asia/Seoul'})}}</p>
 <div class="tools"><button @click="edit(r.row)">편집</button><button @click="edit(r.row);preview=true">미리보기</button><button @click="edit(r.row,true)">복제</button></div></div>
-<a class="hero" v-else :href="base+'?service='+r.slug" target="_self" @click="navigate($event,r.slug)"><img v-if="safe(r.image)" :src="r.image" alt=""><div><small>{{r.category}} · {{r.version}}</small><h2>{{r.name}}</h2><p>{{r.summary}}</p><p>{{r.platform}} · 확인일 {{r.checked}}</p><strong>실습 살펴보기 →</strong></div></a>
+<a class="service-feature" v-else :href="base+'?service='+r.slug" target="_self" @click="navigate($event,r.slug)"><img v-if="safe(r.image)" :src="r.image" alt=""><div><small>{{r.category}} · {{r.version}}</small><h2>{{r.name}}</h2><p>{{r.summary}}</p><p>{{r.platform}} · 확인일 {{r.checked}}</p><strong>실습 살펴보기 →</strong></div></a>
 </section>
 </template>
 </main>
@@ -114,10 +114,10 @@ async function copyPrompt(){try{await navigator.clipboard.writeText(detail.value
 <style scoped>
 .ghs{max-width:1100px;margin:0 auto;padding:54px 26px 100px;color:var(--vp-c-text-1,#152e42);line-height:1.7;overflow-wrap:anywhere;min-width:0;width:100%;box-sizing:border-box}
 .ghs.manage{padding:26px 20px}.ghs header{border-bottom:2px solid #167e83;padding-bottom:20px;margin-bottom:20px}
-.ghs small,.ghs strong,.ghs a:not(.hero,.primary){color:#117477;font-weight:700}.ghs h1,.ghs h2{font-weight:750;line-height:1.35;letter-spacing:-.035em;margin:12px 0}.ghs h1{font-size:clamp(26px,4vw,40px)}.ghs h2{font-size:23px;scroll-margin:100px}.ghs p{margin:10px 0;white-space:pre-line}.ghs article>h2{margin-top:36px}
-.ghs .tools{display:flex;flex-wrap:wrap;gap:10px;margin:16px 0;align-items:center}.ghs section{border:1px solid #bacdd3;border-radius:16px;padding:22px;margin:22px 0}.ghs .hero{display:grid;grid-template-columns:1.1fr 1fr;gap:28px;align-items:center;margin:18px 0;color:inherit;text-decoration:none}
+.ghs small,.ghs strong,.ghs a:not(.service-feature,.primary){color:#117477;font-weight:700}.ghs h1,.ghs h2{font-weight:750;line-height:1.35;letter-spacing:-.035em;margin:12px 0}.ghs h1{font-size:clamp(26px,4vw,40px)}.ghs h2{font-size:23px;scroll-margin:100px}.ghs p{margin:10px 0;white-space:pre-line}.ghs article>h2{margin-top:36px}
+.ghs .tools{display:flex;flex-wrap:wrap;gap:10px;margin:16px 0;align-items:center}.ghs section{border:1px solid #bacdd3;border-radius:16px;padding:22px;margin:22px 0}.ghs .service-feature{display:grid;grid-template-columns:1.1fr 1fr;gap:28px;align-items:center;margin:18px 0;color:inherit;text-decoration:none}
 .ghs img,.ghs video{width:100%;aspect-ratio:16/9;object-fit:contain;border-radius:12px;background:#f6f7f9}
 .ghs button,.ghs input,.ghs select,.ghs textarea,.ghs .primary{display:inline-block;border:1px solid #9bb3c0;border-radius:8px;padding:9px 14px;background:white;color:#15354b;max-width:100%;box-sizing:border-box;font:inherit}
 .ghs button,.ghs .primary,.ghs summary{cursor:pointer;font-weight:650}.ghs .primary,.ghs button:hover{background:#115b69;color:white}.ghs button:disabled{opacity:.6}.ghs fieldset{display:grid;grid-template-columns:1fr 1fr;gap:12px;min-width:0}.ghs .wide{grid-column:1/-1}.ghs label input,.ghs textarea{display:block;width:100%}.ghs ol{list-style:decimal;padding-left:24px}.ghs li{margin:10px 0}.ghs [role=status]:not(:empty){background:#e5f5f1;color:#113c42;padding:12px;position:sticky;top:70px;z-index:2}
-@media(max-width:760px){.ghs .hero,.ghs fieldset{grid-template-columns:1fr}.ghs{padding:28px 16px}.ghs section{padding:14px}}
+@media(max-width:760px){.ghs .service-feature,.ghs fieldset{grid-template-columns:1fr}.ghs{padding:82px 16px 36px}.ghs.manage{padding:18px 12px}.ghs section{padding:14px}}
 </style>
