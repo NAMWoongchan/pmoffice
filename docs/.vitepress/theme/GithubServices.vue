@@ -85,12 +85,12 @@ async function copyPrompt(){try{await navigator.clipboard.writeText(detail.value
 <p v-for="h in current.history" :key="h.rev">{{h.rev}}차 · {{h.changed}} · {{states[h.state]}} <button @click="draft={...h.content};msg='이전 내용을 불러왔습니다. 확인 후 저장하세요.'">이 버전 불러오기</button></p></details>
 </template>
 <article v-else-if="detail">
-<button v-if="admin" @click="preview=false">편집으로 돌아가기</button><a v-else :href="base" @click="navigate($event)">← 서비스 목록</a>
+<button v-if="admin" @click="preview=false">편집으로 돌아가기</button><a v-else :href="base" target="_self" @click="navigate($event)">← 서비스 목록</a>
 <h2 v-if="admin">{{detail.name}}</h2>
 <p>{{detail.summary}}</p>
 <div class="hero"><video v-if="safe(detail.video)" :src="detail.video" :poster="safe(detail.image)" controls playsinline preload="metadata" aria-label="예제 영상"></video><img v-else-if="safe(detail.image)" :src="detail.image" :alt="detail.name">
 <div><small>{{detail.category}} · {{detail.version}}</small><p>{{detail.body}}</p><p>{{detail.platform}}</p><p>{{detail.size}} {{detail.media}}</p>
-<a href="#github-start" @click.prevent="$refs.start.scrollIntoView()">처음 시작하기</a> <a class="primary" v-if="safe(detail.download)" :href="detail.download">한국어판 다운로드</a></div></div>
+<a href="#github-start" target="_self" @click.prevent="$refs.start.scrollIntoView()">처음 시작하기</a> <a class="primary" v-if="safe(detail.download)" :href="detail.download">한국어판 다운로드</a></div></div>
 <h2 ref="start" id="github-start">무엇이 필요한가요?</h2><p>{{detail.requirements||detail.platform}}</p>
 <h2 v-if="detail.steps">따라 해 보세요</h2><ol><li v-for="(step,i) in (detail.steps||'').split('\n').filter(Boolean)" :key="i">{{step}}</li></ol>
 <div class="tools"><a v-if="safe(detail.sample)" :href="detail.sample">실습 자료</a><a v-if="safe(detail.guide)" :href="detail.guide">실습 가이드</a></div>
@@ -98,7 +98,7 @@ async function copyPrompt(){try{await navigator.clipboard.writeText(detail.value
 <h2>도움과 업데이트</h2><p v-if="detail.faq">{{detail.faq}}</p><p v-if="detail.changes">{{detail.changes}}</p>
 <p>{{detail.license}} · {{detail.checked}}</p><div class="tools"><a v-if="safe(detail.origin)" :href="detail.origin">원본 저장소</a><a v-if="safe(detail.repo)" :href="detail.repo">한국어판 저장소</a><a href="/contact.html">피엠오피스 문의</a></div>
 </article>
-<section v-else-if="!admin&&slug&&!busy">현재 공개된 서비스가 없습니다. <a :href="base" @click="navigate($event)">목록으로 돌아가기</a></section>
+<section v-else-if="!admin&&slug&&!busy">현재 공개된 서비스가 없습니다. <a :href="base" target="_self" @click="navigate($event)">목록으로 돌아가기</a></section>
 <template v-else>
 <div class="tools"><input v-model="query" placeholder="서비스명 또는 키워드" aria-label="서비스 검색"><select aria-label="분류" v-model="category"><option value="">전체 분류</option><option v-for="c in categories" :key="c">{{c}}</option></select><select aria-label="정렬" v-model="order"><option value="rank">추천순</option><option value="name">이름순</option><option value="checked">최근 확인순</option></select>
 <button @click="query='';category='';order='rank'">초기화</button><button v-if="admin" class="primary" :disabled="busy" @click="edit(null)">새 서비스 등록</button></div>
@@ -106,7 +106,7 @@ async function copyPrompt(){try{await navigator.clipboard.writeText(detail.value
 <section v-for="r in list" :key="r.slug">
 <div v-if="admin"><small>{{states[r.row.state]}} · {{r.category}} · 순서 {{r.rank}}</small><h2>{{r.name}}</h2><p>{{r.repo}} · {{r.version}} · {{r.row.changed.slice(0,10)}}</p>
 <div class="tools"><button @click="edit(r.row)">편집</button><button @click="edit(r.row);preview=true">미리보기</button><button @click="edit(r.row,true)">복제</button></div></div>
-<a class="hero" v-else :href="base+'?service='+r.slug" @click="navigate($event,r.slug)"><img v-if="safe(r.image)" :src="r.image" alt=""><div><small>{{r.category}} · {{r.version}}</small><h2>{{r.name}}</h2><p>{{r.summary}}</p><p>{{r.platform}} · 확인일 {{r.checked}}</p><strong>실습 살펴보기 →</strong></div></a>
+<a class="hero" v-else :href="base+'?service='+r.slug" target="_self" @click="navigate($event,r.slug)"><img v-if="safe(r.image)" :src="r.image" alt=""><div><small>{{r.category}} · {{r.version}}</small><h2>{{r.name}}</h2><p>{{r.summary}}</p><p>{{r.platform}} · 확인일 {{r.checked}}</p><strong>실습 살펴보기 →</strong></div></a>
 </section>
 </template>
 </main>
