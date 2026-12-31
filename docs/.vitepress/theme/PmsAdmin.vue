@@ -8,6 +8,7 @@ import AdminHome from './AdminHome.vue'
 import AdminAutoTrading from './AdminAutoTrading.vue'
 import AdminAiWork from './AdminAiWork.vue'
 import AdminEbooks from './AdminEbooks.vue'
+import GithubServices from './GithubServices.vue'
 import AdminSites from './AdminSites.vue'
 import AdminSoftware from './AdminSoftware.vue'
 import PmsGroups from './PmsGroups.vue'
@@ -67,6 +68,7 @@ onUnmounted(()=>{disposed=true;++verifyEpoch;sub?.unsubscribe();stopChanges?.();
 <AdminAutoTrading v-else-if="tab==='auto-trading'" @access-revoked="revokeBoardAccess" />
 <AdminAiWork v-else-if="tab==='ai-work'" @access-revoked="revokeBoardAccess" />
 <InquiryAdmin v-else-if="tab==='client'" />
+<GithubServices v-else-if="tab==='github'" admin />
 <AdminSites v-else-if="tab==='pms'" />
 <AdminEbooks v-else-if="tab==='ebooks'" />
 <AdminSoftware v-else-if="tab==='sw'" />
